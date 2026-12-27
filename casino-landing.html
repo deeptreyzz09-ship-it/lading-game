@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose Your Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--o:#ff7a00;--a:#ffb000;--g:#ffd76a;--bg:#09090b;--c:#17161a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 50% 0,#3a1800,var(--bg) 55%) var(--bg);color:#f6efe6;font:16px/1.6 Manrope,sans-serif;overflow-x:hidden;animation:in .8s}
+h1,h2,h3,.btn{font-family:Unbounded,sans-serif;line-height:1.2}
+.wrap{max-width:1180px;margin:auto;padding:0 18px}
+canvas{position:fixed;inset:0;z-index:-1;pointer-events:none}
+header{position:sticky;top:0;z-index:9;display:flex;justify-content:flex-end;padding:12px 18px;background:#09090bb0;backdrop-filter:blur(14px)}
+.langs{display:flex;flex-wrap:wrap;gap:6px}
+.langs button{min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid #ffffff22;background:#ffffff0c;color:inherit;font:700 13px Manrope,sans-serif;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--o);color:#160800;box-shadow:0 0 18px #ff7a0099}
+.hero{position:relative;text-align:center;padding:110px 0 100px;perspective:800px}
+.wheel{position:absolute;left:50%;top:50%;width:min(440px,92vw);aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(var(--o) 0 10deg,#1b0c02 10deg 20deg);-webkit-mask:radial-gradient(transparent 52%,#000 53%);mask:radial-gradient(transparent 52%,#000 53%);opacity:.45;animation:spin 30s linear infinite;z-index:-1}
+h1{font-size:clamp(34px,8vw,78px);font-weight:800;text-shadow:0 4px 0 #8a3d00,0 0 40px #ff7a00aa;animation:up 1s}
+.hero p{margin-top:18px;font-size:18px;animation:up 1.3s}
+.chip{position:absolute;width:64px;height:64px;border-radius:50%;border:8px dashed #fff3;background:radial-gradient(circle,var(--g) 0 35%,var(--o) 37%);box-shadow:0 8px 0 #7a3500,0 0 30px #ff7a0088;animation:float 6s ease-in-out infinite}
+.grid{display:grid;gap:26px;grid-template-columns:1fr}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:linear-gradient(160deg,#ffffff12,#ffffff04);border:1px solid #ffffff1c;border-radius:26px;padding:14px;transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:hover,.card:focus-within{border-color:var(--o);box-shadow:0 0 34px #ff7a0066;transform:translateY(-8px)}
+.s{position:relative;height:220px;border-radius:18px;overflow:hidden;perspective:500px;display:grid;place-items:center;margin-bottom:14px}
+.e{font-size:96px;line-height:1;position:relative;filter:drop-shadow(0 6px 0 #7a3500) drop-shadow(0 18px 16px #000a);animation:float 5s ease-in-out infinite}
+.s i{position:absolute;display:block}
+.btn{display:block;text-align:center;text-decoration:none;padding:18px 10px;border-radius:16px;font-weight:600;color:#190900;background:linear-gradient(var(--g),var(--o));box-shadow:0 5px 0 #9a4300;transition:.15s}
+.btn:hover{filter:brightness(1.12);box-shadow:0 5px 0 #9a4300,0 0 24px var(--o)}
+.btn:active{transform:translateY(5px);box-shadow:none}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.sky{background:linear-gradient(#4a1600,#ff7a00 70%,#ffc46b)}
+.sky i{width:120px;height:36px;border-radius:40px;background:#ffe0b8;filter:blur(8px);animation:drift 9s ease-in-out infinite alternate}
+.city{background:linear-gradient(#120a14,#6b2a00)}
+.tw{bottom:-10px;width:62px;background:repeating-linear-gradient(#0000 0 8px,#1a0d05 8px 15px),repeating-linear-gradient(90deg,var(--a) 0 9px,#1a0d05 9px 15px);box-shadow:14px -8px 0 #4d2000,0 0 26px #ff7a0077}
+.mk{background:repeating-linear-gradient(#0000 0 30px,#ff7a0022 30px 31px),repeating-linear-gradient(90deg,#0000 0 30px,#ff7a0022 30px 31px),#0d0b10}
+.cd{width:13px;border-radius:3px;box-shadow:0 0 14px currentColor;background:currentColor}
+.cd:after{content:"";position:absolute;left:6px;top:-18px;bottom:-18px;width:1px;background:currentColor}
+.bb{background:radial-gradient(#4b2100,#0d0806)}
+.bb i{border-radius:50%;background:radial-gradient(circle at 30% 28%,#fff 0 5%,#fff2 18%,#0000 55%,#ff8a1faa);border:1px solid #fff5;animation:float 6s ease-in-out infinite}
+.farm{background:radial-gradient(circle at 75% 20%,var(--g),#0000 25%),linear-gradient(#1b4a66,#e8781a 70%,#3f7a22 70%,#1d3c10)}
+.pl{background:radial-gradient(#3b1a05,#0b0705)}
+.pin{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 10px var(--a)}
+.ball{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--o) 50%,#7a3000);box-shadow:0 0 18px var(--o);animation:drop 2.6s ease-in infinite}
+.mn{background:#100a08}
+.board{position:absolute;display:grid;grid-template-columns:repeat(5,44px);gap:7px;transform:rotateX(52deg)}
+.board b{height:44px;border-radius:8px;background:#35261f;box-shadow:0 7px 0 #150e0b}
+.board b.h{background:var(--o);box-shadow:0 7px 0 #7a3500,0 0 22px var(--o)}
+.sub{background:linear-gradient(#08070b,#2a160a)}
+.track{position:absolute;inset:45% -40% -30%;transform:rotateX(62deg);background:linear-gradient(90deg,#0000 30%,#aaa 30% 32%,#0000 32% 68%,#aaa 68% 70%,#0000 70%),repeating-linear-gradient(#5a3415 0 14px,#1c1009 14px 40px);animation:run 1s linear infinite}
+.lamp{top:14px;width:54px;height:8px;border-radius:8px;background:var(--g);box-shadow:0 0 26px 6px #ff7a0088}
+.vip{margin:70px auto 0;max-width:720px;text-align:center;padding:40px 22px;border-radius:32px;border:2px solid var(--g);background:radial-gradient(circle at 50% 30%,#5a3c00,#0b0906 65%);box-shadow:0 0 50px #ffb00055}
+.vip .e{display:inline-block;font-size:150px;filter:drop-shadow(0 8px 0 #7a5200) drop-shadow(0 0 34px var(--a))}
+.vip h2{color:var(--g);margin:22px 0 8px}
+.vip .btn{margin-top:24px}
+footer{margin-top:80px;border-top:1px solid #ff7a0044;background:#0c0b0d;padding:40px 0;font-size:14px;color:#c9beb1}
+footer .wrap{display:grid;gap:16px}
+.age{display:inline-block;border:2px solid var(--o);border-radius:50%;width:48px;height:48px;line-height:44px;text-align:center;color:#fff;font-weight:700;margin-right:10px}
+@keyframes in{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(30px) rotateX(30deg)}}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes float{50%{translate:0 -12px;rotate:4deg}}
+@keyframes drift{to{translate:60px 0}}
+@keyframes drop{0%{translate:0 -105px}25%{translate:16px -55px}50%{translate:-10px -5px}75%{translate:18px 45px}100%{translate:0 105px}}
+@keyframes run{to{background-position:0 40px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<header><nav class="langs"></nav></header>
+<main class="wrap">
+<section class="hero">
+<div class="wheel"></div>
+<span class="chip" style="left:2%;top:12%"></span><span class="chip" style="right:3%;bottom:8%;animation-delay:-3s"></span>
+<h1 data-t="title"></h1><p data-t="sub"></p>
+</section>
+<section class="grid" id="games"></section>
+<section class="vip">
+<span class="e">🏆</span>
+<h2 translate="no">Victory Lane🏆</h2>
+<p data-t="vip"></p>
+<a class="btn" translate="no" href="https://t.me/+aHe5p9D4eUMxODhi" target="_blank" rel="noopener noreferrer">VICTORY LANE🏆</a>
+</section>
+</main>
+<footer><div class="wrap">
+<p data-t="about"></p>
+<p><span class="age">18+</span><span data-t="age"></span></p>
+<p data-t="resp"></p>
+<p data-t="risk"></p>
+<nav class="langs"></nav>
+<p>© 2026 <span data-t="copy"></span></p>
+</div></footer>
+<script>
+const T={
+en:{title:"CHOOSE YOUR GAME",sub:"Explore the world of online gaming.",vip:"Follow our Telegram channel.",about:"A showcase of online games with links to external platforms.",age:"For adults aged 18 and over only.",resp:"Play responsibly: set limits, never chase losses, and seek help if gaming stops being fun.",risk:"Gaming and financial activities, including binary options, involve a high risk of losing money. Outcomes are not guaranteed.",copy:"All rights reserved."},
+ru:{title:"ВЫБЕРИТЕ СВОЮ ИГРУ",sub:"Откройте для себя мир онлайн-игр.",vip:"Подписывайтесь на наш Telegram-канал.",about:"Витрина онлайн-игр со ссылками на сторонние платформы.",age:"Только для лиц старше 18 лет.",resp:"Играйте ответственно: устанавливайте лимиты, не пытайтесь отыграться и обратитесь за помощью, если игра перестала приносить удовольствие.",risk:"Игры и финансовые операции, включая бинарные опционы, связаны с высоким риском потери денег. Результат не гарантирован.",copy:"Все права защищены."},
+pt:{title:"ESCOLHA SEU JOGO",sub:"Explore o mundo dos jogos online.",vip:"Siga nosso canal no Telegram.",about:"Uma vitrine de jogos online com links para plataformas externas.",age:"Somente para maiores de 18 anos.",resp:"Jogue com responsabilidade: defina limites, não tente recuperar perdas e procure ajuda se o jogo deixar de ser diversão.",risk:"Jogos e atividades financeiras, incluindo opções binárias, envolvem alto risco de perda de dinheiro. Os resultados não são garantidos.",copy:"Todos os direitos reservados."}};
+
+const n=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('');
+const e=c=>`<span class="e">${c}</span>`;
+const G=[
+["Aviamasters✈️","f8643915","https://lkqz.pro/","sky",n(4,i=>`<i style="left:${i*27-8}%;top:${[65,15,80,35][i]}%;animation-delay:-${i*2}s"></i>`)+e('✈️')],
+["Tower Rush 🏠","86ea39","https://lkdk.cc/","city",n(4,i=>`<i class="tw" style="left:${8+i*23}%;height:${[110,185,145,90][i]}px"></i>`)+e('🏠')],
+["Binary Options 📈","v3/3193/binary-options/?p=7i6k","https://w-one973.com/","mk",n(10,i=>`<i class="cd" style="left:${5+i*9.4}%;bottom:${20+i*7+(i%3)*14}px;height:${30+(i*17)%35}px;color:${i%3?'#ff8a00':'#8a6a55'}"></i>`)+e('📈')],
+["Bubbles🫧","ab4c","https://lkuf.cc/","bb",n(7,i=>`<i style="left:${[6,70,38,82,18,55,45][i]}%;top:${[12,8,62,58,66,4,28][i]}%;width:${[80,56,44,66,36,30,100][i]}px;aspect-ratio:1;animation-delay:-${i}s"></i>`)],
+["Chick'n Run🐔","8a9c1e","https://lknj.cc/","farm",e('🐔')],
+["Plinko🏓","c91ade","https://lkus.pro/","pl",n(6,r=>n(r+3,i=>`<i class="pin" style="left:calc(50% + ${(i-(r+2)/2)*30}px);top:${28+r*31}px"></i>`))+'<i class="ball"></i><i class="ball" style="animation-delay:-1.3s"></i>'],
+["Mines💣","a4185483","https://lkus.pro/","mn",`<div class="board">${n(20,i=>`<b class="${[2,8,11,19].includes(i)?'h':''}"></b>`)}</div>`+e('💣')],
+["Chicken Subway🐥","5171eda4","https://lkqv.cc/","sub",'<div class="track"></div><i class="lamp" style="left:12%"></i><i class="lamp" style="right:12%"></i>'+e('🐥')]];
+games.innerHTML=G.map(([name,path,host,c,art])=>`<article class="card"><div class="s ${c}" aria-hidden="true">${art}</div><a class="btn" translate="no" href="${host+path}" target="_blank" rel="noopener noreferrer sponsored">${name}</a></article>`).join('');
+
+const L={ru:"🇷🇺 Русский",en:"🇬🇧 English",pt:"🇧🇷 Português"};
+function setLang(l){
+if(!T[l])l='en';
+document.documentElement.lang=l==='pt'?'pt-BR':l;
+document.querySelectorAll('[data-t]').forEach(x=>x.textContent=T[l][x.dataset.t]);
+document.title=T[l].title;
+document.querySelectorAll('.langs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+try{localStorage.setItem('lang',l)}catch(_){}
+}
+document.querySelectorAll('.langs').forEach(v=>{v.innerHTML=Object.entries(L).map(([k,t])=>`<button type="button" data-l="${k}">${t}</button>`).join('');v.onclick=ev=>{const b=ev.target.closest('button');if(b)setLang(b.dataset.l)}});
+let saved;try{saved=localStorage.getItem('lang')}catch(_){}
+setLang(saved||navigator.language.slice(0,2));
+
+const x=fx.getContext('2d');let P=[];
+function size(){fx.width=innerWidth;fx.height=innerHeight;P=Array.from({length:innerWidth<640?25:60},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2+.5,v:Math.random()*.4+.1}))}
+function draw(){x.clearRect(0,0,fx.width,fx.height);x.fillStyle='#ffa53099';P.forEach(p=>{p.y=p.y<0?fx.height:p.y-p.v;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});requestAnimationFrame(draw)}
+addEventListener('resize',size);size();
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)draw();
+</script>
+</body>
+</html>
